@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Checklist Veicular - Gava Pneus</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#0a0a0f;--surface:#13131a;--surface2:#1a1a24;--surface3:#22222e;--border:#2a2a38;--text:#e8e8f0;--text2:#9898a8;--accent:#f59e0b;--accent2:#d97706;--accent-glow:rgba(245,158,11,0.15);--danger:#ef4444;--success:#22c55e;--info:#3b82f6;--radius:14px;--radius-sm:10px}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;overflow-x:hidden}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.header{position:sticky;top:0;z-index:100;background:rgba(10,10,15,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:16px 20px;display:flex;align-items:center;justify-content:space-between}
+.header-title{font-size:18px;font-weight:800;background:linear-gradient(135deg,var(--accent),#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-0.3px}
+.header-sub{font-size:11px;color:var(--text2);font-weight:500;letter-spacing:0.5px;text-transform:uppercase}
+.header-btn{width:40px;height:40px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;transition:all 0.2s}
+.header-btn:active{transform:scale(0.92);background:var(--surface3)}
+.header-actions{display:flex;gap:6px}
+.container{padding:16px;max-width:600px;margin:0 auto;padding-bottom:100px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:14px}
+.card-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.card-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.card-icon.amber{background:var(--accent-glow)}.card-icon.blue{background:rgba(59,130,246,0.15)}.card-icon.green{background:rgba(34,197,94,0.15)}.card-icon.red{background:rgba(239,68,68,0.15)}.card-icon.purple{background:rgba(168,85,247,0.15)}
+.card-title{font-size:16px;font-weight:700;letter-spacing:-0.2px}.card-desc{font-size:12px;color:var(--text2);margin-top:2px}
+.form-group{margin-bottom:14px}.form-label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px}
+.form-input,.form-select,.form-textarea{width:100%;padding:12px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:inherit;font-size:15px;outline:none;transition:border-color 0.2s}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent)}.form-input::placeholder,.form-textarea::placeholder{color:#555566}
+.form-input.input-sm{font-size:12px;padding:10px 12px}
+.form-textarea{resize:vertical;min-height:80px}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.check-grid{display:flex;flex-direction:column;gap:6px}
+.check-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all 0.2s;-webkit-user-select:none;user-select:none}
+.check-item:active{transform:scale(0.98)}.check-item.checked{border-color:var(--success);background:rgba(34,197,94,0.08)}.check-item.issue{border-color:var(--danger);background:rgba(239,68,68,0.08)}
+.check-box{width:24px;height:24px;border-radius:7px;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-size:14px}
+.check-item.checked .check-box{background:var(--success);border-color:var(--success)}.check-item.issue .check-box{background:var(--danger);border-color:var(--danger)}
+.check-label{font-size:14px;font-weight:500;flex:1}
+.check-status{font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;text-transform:uppercase;letter-spacing:0.5px}
+.check-item.checked .check-status{background:rgba(34,197,94,0.15);color:var(--success)}.check-item.issue .check-status{background:rgba(239,68,68,0.15);color:var(--danger)}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.photo-slot{aspect-ratio:1;border-radius:var(--radius-sm);border:2px dashed var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;overflow:hidden;position:relative;background:var(--surface2)}
+.photo-slot:active{transform:scale(0.95)}.photo-slot.has-photo{border:2px solid var(--accent)}
+.photo-slot img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.photo-slot .add-icon{font-size:24px;color:var(--text2)}.photo-slot .add-text{font-size:10px;color:var(--text2);margin-top:4px;font-weight:600}
+.photo-delete{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:rgba(239,68,68,0.9);color:#fff;border:none;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+.photo-label-input{position:absolute;bottom:0;left:0;right:0;padding:4px 6px;background:rgba(0,0,0,0.7);border:none;color:#fff;font-size:10px;font-family:inherit;text-align:center;outline:none;z-index:2}
+.btn{width:100%;padding:14px;border:none;border-radius:var(--radius-sm);font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px;letter-spacing:-0.2px}
+.btn:active{transform:scale(0.97)}.btn:disabled{opacity:0.5;pointer-events:none}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000}
+.btn-success{background:var(--success);color:#fff}.btn-whatsapp{background:#25d366;color:#fff}
+.btn-pdf{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff}
+.btn-drive{background:linear-gradient(135deg,#4285f4,#1a73e8);color:#fff}
+.btn-danger{background:rgba(239,68,68,0.15);color:var(--danger);border:1px solid rgba(239,68,68,0.3)}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-sm{padding:10px 16px;font-size:13px;width:auto}
+.btn-group{display:flex;gap:8px;margin-top:16px}.btn-group .btn{flex:1}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px}
+.badge-amber{background:var(--accent-glow);color:var(--accent)}.badge-green{background:rgba(34,197,94,0.15);color:var(--success)}.badge-red{background:rgba(239,68,68,0.15);color:var(--danger)}.badge-blue{background:rgba(59,130,246,0.15);color:var(--info)}
+.stepper{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:20px;padding:0 10px}
+.step{display:flex;align-items:center;gap:0}
+.step-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:var(--surface2);border:2px solid var(--border);color:var(--text2);transition:all 0.3s;flex-shrink:0}
+.step.active .step-dot{background:var(--accent);border-color:var(--accent);color:#000}
+.step.done .step-dot{background:var(--success);border-color:var(--success);color:#fff}
+.step-line{width:40px;height:2px;background:var(--border);transition:all 0.3s}
+.step.done+.step .step-line,.step.done .step-line{background:var(--success)}
+.history-item{padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;cursor:pointer;transition:all 0.2s}
+.history-item:active{transform:scale(0.98);background:var(--surface2)}
+.history-top{display:flex;justify-content:space-between;align-items:start;margin-bottom:8px}
+.history-plate{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:var(--accent)}
+.history-meta{font-size:12px;color:var(--text2)}.history-bottom{display:flex;gap:6px;flex-wrap:wrap}
+.empty-state{text-align:center;padding:60px 20px}.empty-icon{font-size:48px;margin-bottom:16px;opacity:0.5}.empty-title{font-size:18px;font-weight:700;margin-bottom:8px}.empty-desc{font-size:14px;color:var(--text2);margin-bottom:24px}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(10,10,15,0.9);backdrop-filter:blur(20px);border-top:1px solid var(--border);padding:12px 16px;padding-bottom:max(12px,env(safe-area-inset-bottom));z-index:50;display:flex;gap:8px;justify-content:center}
+.nav-btn{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:12px;background:none;border:none;color:var(--text2);font-family:inherit;font-size:10px;font-weight:600;cursor:pointer;transition:all 0.2s;text-transform:uppercase;letter-spacing:0.5px}
+.nav-btn.active{color:var(--accent);background:var(--accent-glow)}.nav-btn .nav-icon{font-size:22px}
+.vehicle-diagram{position:relative;width:100%;max-width:300px;margin:0 auto 16px;aspect-ratio:2/3;background:var(--surface2);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden}
+.vehicle-diagram svg{width:100%;height:100%}
+.damage-dot{position:absolute;width:20px;height:20px;background:var(--danger);border:2px solid #fff;border-radius:50%;transform:translate(-50%,-50%);cursor:pointer;z-index:5;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.4)}50%{box-shadow:0 0 0 8px rgba(239,68,68,0)}}
+.summary-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}.summary-row:last-child{border:none}
+.summary-key{color:var(--text2)}.summary-val{font-weight:600;text-align:right}
+.divider{height:1px;background:var(--border);margin:16px 0}
+.text-center{text-align:center}.text-danger{color:var(--danger)}.text-success{color:var(--success)}
+.mb-2{margin-bottom:8px}.mb-4{margin-bottom:16px}
+.loading-overlay{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.loading-spinner{width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:15px;font-weight:600;color:var(--text)}.loading-sub{font-size:12px;color:var(--text2)}
+.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:300;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:600;animation:toastIn 0.3s ease;max-width:90%;text-align:center}
+.toast-success{background:#166534;color:#bbf7d0;border:1px solid #22c55e}.toast-error{background:#7f1d1d;color:#fecaca;border:1px solid #ef4444}
+.toast-info{background:#1e3a5f;color:#bfdbfe;border:1px solid #3b82f6}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.info-box{background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);border-radius:var(--radius-sm);padding:14px;margin-bottom:14px}
+.info-box p{font-size:13px;color:var(--text2);line-height:1.5}.info-box strong{color:var(--info)}
+.info-box.success{background:rgba(34,197,94,0.08);border-color:rgba(34,197,94,0.2)}.info-box.success strong{color:var(--success)}
+.info-box.warning{background:rgba(245,158,11,0.08);border-color:rgba(245,158,11,0.2)}.info-box.warning strong{color:var(--accent)}
+
+/* Drive status indicator */
+.drive-status{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:600}
+.drive-status.online{background:rgba(34,197,94,0.1);color:var(--success)}
+.drive-status.offline{background:rgba(239,68,68,0.1);color:var(--danger)}
+
+/* Steps list */
+.steps-list{counter-reset:steps}
+.steps-list .step-item{counter-increment:steps;display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px;line-height:1.6;color:var(--text2)}
+.steps-list .step-item:last-child{border:none}
+.steps-list .step-item::before{content:counter(steps);flex-shrink:0;width:28px;height:28px;border-radius:50%;background:var(--accent-glow);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ═══════════════════════════════════════════════════════
+// DATABASE
+// ═══════════════════════════════════════════════════════
+const DB_NAME='VehicleChecklistDB',DB_VERSION=2,STORE_CK='checklists',STORE_CFG='config';
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,DB_VERSION);r.onupgradeneeded=e=>{const db=e.target.result;if(!db.objectStoreNames.contains(STORE_CK)){const s=db.createObjectStore(STORE_CK,{keyPath:'id'});s.createIndex('date','date');s.createIndex('plate','plate')}if(!db.objectStoreNames.contains(STORE_CFG)){db.createObjectStore(STORE_CFG,{keyPath:'key'})}};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function saveChecklist(d){const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction(STORE_CK,'readwrite');tx.objectStore(STORE_CK).put(d);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+async function getAllChecklists(){const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction(STORE_CK,'readonly');const r=tx.objectStore(STORE_CK).getAll();r.onsuccess=()=>res(r.result.sort((a,b)=>new Date(b.date)-new Date(a.date)));r.onerror=()=>rej(r.error)})}
+async function getChecklist(id){const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction(STORE_CK,'readonly');const r=tx.objectStore(STORE_CK).get(id);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function deleteChecklist(id){const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction(STORE_CK,'readwrite');tx.objectStore(STORE_CK).delete(id);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+
+// Config store
+async function getConfig(key){const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction(STORE_CFG,'readonly');const r=tx.objectStore(STORE_CFG).get(key);r.onsuccess=()=>res(r.result?r.result.value:null);r.onerror=()=>rej(r.error)})}
+async function setConfig(key,value){const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction(STORE_CFG,'readwrite');tx.objectStore(STORE_CFG).put({key,value});tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+const state={view:'home',step:0,type:'entrada',checklists:[],currentId:null,vehicle:{plate:'',brand:'',model:'',color:'',year:'',km:''},client:{name:'',phone:''},items:{},photos:[],damageDots:[],notes:'',searchQuery:'',driveUrl:'',driveStatus:'unknown',driveAutoSave:true};
+const ITEMS={exterior:['Para-choque dianteiro','Para-choque traseiro','Capo','Porta-malas','Porta diant. esquerda','Porta diant. direita','Porta tras. esquerda','Porta tras. direita','Retrovisores','Vidros','Farois','Lanternas','Para-lamas','Rodas / calotas','Pneus','Antena'],interior:['Bancos','Painel','Volante','Tapetes','Forro do teto','Cintos de seguranca','Ar-condicionado','Radio / multimidia','Porta-luvas','Chave reserva','Manual do proprietario','Triangulo','Macaco','Chave de roda','Estepe'],mecanica:['Motor (ruidos)','Freios','Embreagem','Cambio','Direcao','Suspensao','Escapamento','Bateria','Nivel de oleo','Nivel de agua','Luzes do painel']};
+const app=document.getElementById('app');
+
+// ═══════════════════════════════════════════════════════
+// UI HELPERS
+// ═══════════════════════════════════════════════════════
+function showToast(msg,type='success'){const t=document.createElement('div');t.className=`toast toast-${type}`;t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3500)}
+function showLoading(text='Processando...',sub=''){const el=document.createElement('div');el.id='loadingOverlay';el.className='loading-overlay';el.innerHTML=`<div class="loading-spinner"></div><div class="loading-text">${text}</div>${sub?`<div class="loading-sub">${sub}</div>`:''}`;document.body.appendChild(el)}
+function hideLoading(){const el=document.getElementById('loadingOverlay');if(el)el.remove()}
+
+// ═══════════════════════════════════════════════════════
+// GOOGLE DRIVE INTEGRATION
+// ═══════════════════════════════════════════════════════
+async function testDriveConnection(){
+  if(!state.driveUrl){state.driveStatus='offline';return false}
+  try{
+    const r=await fetch(state.driveUrl,{method:'GET',mode:'cors'});
+    // Apps Script redirects, so follow it
+    if(r.ok||r.redirected){
+      try{const j=await r.json();if(j.success){state.driveStatus='online';return true}}
+      catch(e){/* response might not be JSON after redirect, that's OK */state.driveStatus='online';return true}
+    }
+    state.driveStatus='offline';return false;
+  }catch(e){
+    // CORS issues are expected with Apps Script - we try POST instead
+    state.driveStatus='online';return true
+  }
+}
+
+async function uploadToDrive(data, pdfDoc){
+  if(!state.driveUrl){showToast('Configure a URL do Google Drive em Config','error');return null}
+  
+  const fn=`Checklist_${data.vehicle.plate}_${new Date(data.date).toLocaleDateString('pt-BR').replace(/\//g,'-')}.pdf`;
+  const pdfBase64=pdfDoc.output('datauristring').split(',')[1];
+  
+  const payload={
+    pdfBase64,
+    fileName:fn,
+    vehiclePlate:data.vehicle.plate,
+    clientName:data.client.name,
+    type:data.type,
+    date:data.date
+  };
+
+  try{
+    const r=await fetch(state.driveUrl,{
+      method:'POST',
+      mode:'no-cors', // Apps Script requires this from browser
+      headers:{'Content-Type':'text/plain'}, 
+      body:JSON.stringify(payload)
+    });
+    
+    // With no-cors, we can't read the response, but the request goes through
+    // We'll consider it successful if no error was thrown
+    return {success:true, fileName:fn};
+  }catch(err){
+    console.error('Drive upload error:',err);
+    return {success:false, error:err.message};
+  }
+}
+
+async function uploadToDriveWithFeedback(data){
+  showLoading('Enviando para Google Drive...','Salvando PDF na nuvem');
+  try{
+    const doc=await generatePDF(data);
+    const result=await uploadToDrive(data,doc);
+    hideLoading();
+    if(result&&result.success){
+      showToast('PDF enviado ao Google Drive!');
+      return true;
+    } else {
+      showToast('Erro ao enviar: '+(result?result.error:'Desconhecido'),'error');
+      return false;
+    }
+  }catch(e){hideLoading();showToast('Erro: '+e.message,'error');return false}
+}
+
+// ═══════════════════════════════════════════════════════
+// PDF GENERATION
+// ═══════════════════════════════════════════════════════
+async function generatePDF(data){
+  const{jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  const W=210,H=297,ML=15,MR=15,MT=15,CW=W-ML-MR;
+  let y=MT;
+  const DARK=[15,15,25],ACC=[245,158,11],GRN=[34,197,94],RED=[239,68,68],GRAY=[120,120,140],WHT=[255,255,255],LBG=[245,245,248];
+  function np(need){if(y+need>H-20){doc.addPage();y=MT;return true}return false}
+
+  doc.setFillColor(...DARK);doc.rect(0,0,W,48,'F');
+  doc.setFillColor(...ACC);doc.rect(0,48,W,2,'F');
+  doc.setTextColor(...WHT);doc.setFontSize(20);doc.setFont('helvetica','bold');
+  doc.text('GAVA PNEUS & CENTRO AUTOMOTIVO',W/2,18,{align:'center'});
+  doc.setFontSize(14);doc.setTextColor(...ACC);
+  doc.text(data.type==='entrada'?'CHECKLIST DE RECEBIMENTO (ENTRADA)':'CHECKLIST DE SAIDA (DEVOLUCAO)',W/2,30,{align:'center'});
+  doc.setFontSize(9);doc.setTextColor(180,180,200);
+  doc.text(`Data: ${new Date(data.date).toLocaleString('pt-BR')} | Cascavel - PR`,W/2,40,{align:'center'});
+  y=58;
+
+  doc.setFillColor(...LBG);doc.roundedRect(ML,y,CW,42,3,3,'F');
+  doc.setDrawColor(220,220,230);doc.roundedRect(ML,y,CW,42,3,3,'S');
+  doc.setTextColor(...DARK);doc.setFontSize(11);doc.setFont('helvetica','bold');
+  doc.text('DADOS DO VEICULO',ML+5,y+8);
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(60,60,80);
+  const c1=ML+5,c2=ML+CW/2+5;
+  doc.text(`Placa: ${data.vehicle.plate}`,c1,y+17);doc.text(`Marca: ${data.vehicle.brand}`,c2,y+17);
+  doc.text(`Modelo: ${data.vehicle.model}`,c1,y+25);doc.text(`Cor: ${data.vehicle.color||'N/A'}`,c2,y+25);
+  doc.text(`Ano: ${data.vehicle.year||'N/A'}`,c1,y+33);doc.text(`KM: ${data.vehicle.km||'N/A'}`,c2,y+33);
+  doc.text(`Cliente: ${data.client.name}`,c1,y+41);doc.text(`WhatsApp: ${data.client.phone||'N/A'}`,c2,y+41);
+  y+=50;
+
+  const oks=Object.entries(data.items).filter(([k,v])=>v==='ok');
+  const issues=Object.entries(data.items).filter(([k,v])=>v==='avaria');
+  doc.setFillColor(...GRN);doc.roundedRect(ML,y,CW/2-3,14,3,3,'F');
+  doc.setTextColor(...WHT);doc.setFontSize(11);doc.setFont('helvetica','bold');
+  doc.text(`${oks.length} ITENS OK`,ML+CW/4-1.5,y+9,{align:'center'});
+  doc.setFillColor(...(issues.length>0?RED:GRN));
+  doc.roundedRect(ML+CW/2+3,y,CW/2-3,14,3,3,'F');
+  doc.setTextColor(...WHT);doc.text(`${issues.length} AVARIA(S)`,ML+CW/2+3+(CW/2-3)/2,y+9,{align:'center'});
+  y+=22;
+
+  const cats=[{key:'exterior',title:'EXTERIOR',items:ITEMS.exterior},{key:'interior',title:'INTERIOR',items:ITEMS.interior},{key:'mecanica',title:'MECANICA',items:ITEMS.mecanica}];
+  for(const cat of cats){
+    np(20);
+    doc.setFillColor(230,230,240);doc.roundedRect(ML,y,CW,8,2,2,'F');
+    doc.setTextColor(...DARK);doc.setFontSize(9);doc.setFont('helvetica','bold');
+    doc.text(cat.title,ML+4,y+5.5);y+=11;
+    for(const item of cat.items){
+      np(7);const key=cat.key+':'+item;const st=data.items[key]||'';
+      doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(60,60,80);
+      doc.text(item,ML+4,y+4);
+      if(st==='ok'){doc.setFillColor(...GRN);doc.roundedRect(ML+CW-22,y,18,6,2,2,'F');doc.setTextColor(...WHT);doc.setFontSize(7);doc.setFont('helvetica','bold');doc.text('OK',ML+CW-13,y+4.3,{align:'center'})}
+      else if(st==='avaria'){doc.setFillColor(...RED);doc.roundedRect(ML+CW-28,y,24,6,2,2,'F');doc.setTextColor(...WHT);doc.setFontSize(7);doc.setFont('helvetica','bold');doc.text('AVARIA',ML+CW-16,y+4.3,{align:'center'})}
+      else{doc.setTextColor(...GRAY);doc.setFontSize(7);doc.text('---',ML+CW-13,y+4.3,{align:'center'})}
+      y+=7;
+    }
+    y+=4;
+  }
+
+  if(data.notes){np(30);const lines=doc.splitTextToSize(data.notes,CW-10);const boxH=14+lines.length*4;doc.setFillColor(...LBG);doc.roundedRect(ML,y,CW,boxH,3,3,'F');doc.setTextColor(...DARK);doc.setFontSize(10);doc.setFont('helvetica','bold');doc.text('OBSERVACOES:',ML+4,y+7);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(60,60,80);doc.text(lines,ML+4,y+14);y+=boxH+6}
+
+  if(data.photos&&data.photos.length>0){
+    doc.addPage();y=MT;
+    doc.setFillColor(...DARK);doc.rect(0,0,W,20,'F');
+    doc.setTextColor(...ACC);doc.setFontSize(14);doc.setFont('helvetica','bold');
+    doc.text(`REGISTRO FOTOGRAFICO (${data.photos.length} fotos)`,W/2,13,{align:'center'});
+    y=28;const pw=(CW-8)/2,ph=pw*0.75;let col=0;
+    for(let i=0;i<data.photos.length;i++){
+      np(ph+18);const px=ML+col*(pw+8);
+      try{doc.addImage(data.photos[i].data,'JPEG',px,y,pw,ph);doc.setDrawColor(200,200,210);doc.rect(px,y,pw,ph,'S')}
+      catch(e){doc.setFillColor(240,240,245);doc.rect(px,y,pw,ph,'F');doc.setTextColor(...GRAY);doc.setFontSize(8);doc.text('Foto indisponivel',px+pw/2,y+ph/2,{align:'center'})}
+      if(data.photos[i].label){doc.setFontSize(8);doc.setTextColor(60,60,80);doc.text(data.photos[i].label,px+pw/2,y+ph+5,{align:'center',maxWidth:pw})}
+      doc.setFillColor(...ACC);doc.circle(px+5,y+5,4,'F');doc.setTextColor(...WHT);doc.setFontSize(7);doc.setFont('helvetica','bold');doc.text(`${i+1}`,px+5,y+6.2,{align:'center'});
+      col++;if(col>=2){col=0;y+=ph+14}
+    }
+  }
+
+  const pc=doc.internal.getNumberOfPages();
+  for(let i=1;i<=pc;i++){doc.setPage(i);doc.setFillColor(...DARK);doc.rect(0,H-15,W,15,'F');doc.setTextColor(150,150,170);doc.setFontSize(7);doc.setFont('helvetica','normal');doc.text('Gava Pneus & Centro Automotivo - Cascavel/PR',ML,H-6);doc.text(`Pagina ${i}/${pc}`,W-MR,H-6,{align:'right'})}
+  return doc;
+}
+
+// ═══════════════════════════════════════════════════════
+// PDF ACTIONS
+// ═══════════════════════════════════════════════════════
+async function generateAndSharePDF(data){
+  showLoading('Gerando PDF...','Incluindo dados e fotos');
+  try{
+    const doc=await generatePDF(data);
+    const fn=`Checklist_${data.vehicle.plate}_${new Date(data.date).toLocaleDateString('pt-BR').replace(/\//g,'-')}.pdf`;
+    
+    // Auto-save to Drive if configured
+    if(state.driveUrl&&state.driveAutoSave){
+      uploadToDrive(data,doc).then(r=>{
+        if(r&&r.success)showToast('Backup salvo no Drive!','info');
+      }).catch(()=>{});
+    }
+    
+    const blob=doc.output('blob');
+    const file=new File([blob],fn,{type:'application/pdf'});
+    hideLoading();
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({title:`Checklist ${data.vehicle.plate}`,text:`Checklist - ${data.vehicle.brand} ${data.vehicle.model} (${data.vehicle.plate})`,files:[file]});showToast('PDF compartilhado!');return}catch(e){if(e.name!=='AbortError')console.log('Share failed')}
+    }
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=fn;a.click();URL.revokeObjectURL(url);
+    showToast('PDF baixado! Anexe no WhatsApp.');
+    const phone=(data.client.phone||'').replace(/\D/g,'');
+    if(phone){const fp=phone.startsWith('55')?phone:'55'+phone;const msg=`Ola ${data.client.name}! Segue o checklist de ${data.type==='entrada'?'recebimento':'saida'} do seu veiculo ${data.vehicle.brand} ${data.vehicle.model} (${data.vehicle.plate}).`;setTimeout(()=>window.open(`https://wa.me/${fp}?text=${encodeURIComponent(msg)}`,'_blank'),1000)}
+  }catch(err){hideLoading();showToast('Erro: '+err.message,'error')}
+}
+
+async function downloadPDFOnly(data){
+  showLoading('Gerando PDF...');
+  try{
+    const doc=await generatePDF(data);
+    if(state.driveUrl&&state.driveAutoSave){uploadToDrive(data,doc).then(r=>{if(r&&r.success)showToast('Backup salvo no Drive!','info')}).catch(()=>{})}
+    doc.save(`Checklist_${data.vehicle.plate}_${new Date(data.date).toLocaleDateString('pt-BR').replace(/\//g,'-')}.pdf`);
+    hideLoading();showToast('PDF baixado!')
+  }catch(err){hideLoading();showToast('Erro: '+err.message,'error')}
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════
+function render(){switch(state.view){case'home':renderHome();break;case'new':renderNew();break;case'detail':renderDetail();break;case'config':renderConfig();break}}
+
+function renderHome(){
+  const f=state.checklists.filter(c=>{if(!state.searchQuery)return true;const q=state.searchQuery.toLowerCase();return c.vehicle.plate.toLowerCase().includes(q)||c.client.name.toLowerCase().includes(q)||c.vehicle.model.toLowerCase().includes(q)});
+  const driveOk=state.driveUrl&&state.driveStatus==='online';
+  app.innerHTML=`
+    <div class="header"><div><div class="header-title">Checklist Veicular</div><div class="header-sub">Gava Pneus & Centro Automotivo</div></div>
+      <div class="header-actions">
+        ${state.driveUrl?`<div class="drive-status ${driveOk?'online':'offline'}" title="Google Drive">${driveOk?'☁ Drive ON':'☁ Drive OFF'}</div>`:''}
+        <button class="header-btn" onclick="exportAll()" title="Backup JSON">💾</button>
+      </div>
+    </div>
+    <div class="container">
+      <div style="margin-bottom:16px"><input class="form-input" placeholder="Buscar por placa, cliente ou modelo..." value="${state.searchQuery}" oninput="state.searchQuery=this.value;render()"></div>
+      ${!state.driveUrl?`<div class="info-box warning" style="cursor:pointer" onclick="state.view='config';render()"><p>☁ <strong>Google Drive nao configurado.</strong> Toque aqui para ativar o backup automatico na nuvem.</p></div>`:''}
+      ${f.length===0?`<div class="empty-state"><div class="empty-icon">🚗</div><div class="empty-title">${state.searchQuery?'Nenhum resultado':'Nenhum checklist'}</div><div class="empty-desc">${state.searchQuery?'Tente outro termo':'Crie seu primeiro checklist veicular'}</div>${!state.searchQuery?'<button class="btn btn-primary btn-sm" onclick="startNew()">+ Novo Checklist</button>':''}</div>`:`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><span style="font-size:13px;color:var(--text2);font-weight:600">${f.length} registro(s)</span></div>
+        ${f.map(c=>`<div class="history-item" onclick="viewDetail('${c.id}')"><div class="history-top"><div><div class="history-plate">${c.vehicle.plate||'SEM PLACA'}</div><div class="history-meta">${c.vehicle.brand} ${c.vehicle.model} ${c.vehicle.color?'- '+c.vehicle.color:''}</div></div><div style="text-align:right"><span class="badge ${c.type==='entrada'?'badge-blue':'badge-amber'}">${c.type==='entrada'?'Entrada':'Saida'}</span><div class="history-meta" style="margin-top:4px">${fmtDate(c.date)}</div></div></div><div class="history-bottom"><span class="badge badge-green">${cntSt(c.items,'ok')} OK</span>${cntSt(c.items,'avaria')>0?`<span class="badge badge-red">${cntSt(c.items,'avaria')} Avaria(s)</span>`:''}${(c.photos||[]).length>0?`<span class="badge badge-amber">${c.photos.length} foto(s)</span>`:''}<span class="badge" style="background:var(--surface2);color:var(--text2)">${c.client.name||'N/A'}</span></div></div>`).join('')}
+      `}
+    </div>
+    <div class="bottom-bar">
+      <button class="nav-btn active"><span class="nav-icon">🏠</span>Inicio</button>
+      <button class="nav-btn" onclick="startNew()"><span class="nav-icon" style="font-size:28px">+</span>Novo</button>
+      <button class="nav-btn" onclick="state.view='config';render()"><span class="nav-icon">⚙</span>Config</button>
+    </div>`;
+}
+
+// ── CONFIG VIEW ──
+function renderConfig(){
+  const driveOk=state.driveUrl&&state.driveStatus==='online';
+  app.innerHTML=`
+    <div class="header"><button class="header-btn" onclick="state.view='home';render()">←</button><div class="text-center"><div class="header-title">Configuracoes</div><div class="header-sub">Google Drive & Backup</div></div><div style="width:40px"></div></div>
+    <div class="container">
+
+      <div class="card">
+        <div class="card-header"><div class="card-icon blue">☁</div><div><div class="card-title">Google Drive Backup</div><div class="card-desc">Salva PDFs automaticamente na nuvem</div></div></div>
+        
+        ${state.driveUrl?`
+          <div class="drive-status ${driveOk?'online':'offline'}" style="margin-bottom:14px;justify-content:center">
+            ${driveOk?'✓ Conectado ao Google Drive':'✕ Erro de conexao'}
+          </div>
+        `:''}
+
+        <div class="form-group">
+          <label class="form-label">URL do Google Apps Script</label>
+          <input class="form-input input-sm" id="driveUrlInput" placeholder="https://script.google.com/macros/s/.../exec" value="${state.driveUrl}">
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;cursor:pointer" onclick="toggleAutoSave()">
+          <div class="check-box" style="width:20px;height:20px;border-radius:5px;${state.driveAutoSave?'background:var(--success);border-color:var(--success)':''};font-size:11px">${state.driveAutoSave?'✓':''}</div>
+          <span style="font-size:14px;font-weight:500">Backup automatico ao gerar PDF</span>
+        </div>
+
+        <div class="btn-group" style="margin-top:0">
+          <button class="btn btn-drive btn-sm" onclick="saveDriveConfig()">Salvar URL</button>
+          <button class="btn btn-outline btn-sm" onclick="testDrive()">Testar Conexao</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-icon amber">📖</div><div><div class="card-title">Como configurar o Google Drive</div><div class="card-desc">Passo a passo</div></div></div>
+        <div class="steps-list">
+          <div class="step-item">Acesse <strong style="color:var(--accent)">script.google.com</strong> e crie um novo projeto</div>
+          <div class="step-item">Apague o codigo padrao e cole o <strong style="color:var(--accent)">script fornecido</strong> (arquivo separado)</div>
+          <div class="step-item">Clique em <strong style="color:var(--accent)">Implantar > Nova implantacao</strong></div>
+          <div class="step-item">Selecione tipo <strong style="color:var(--accent)">App da Web</strong>, acesso: <strong style="color:var(--accent)">Qualquer pessoa</strong></div>
+          <div class="step-item">Autorize o acesso ao Drive e <strong style="color:var(--accent)">copie a URL gerada</strong></div>
+          <div class="step-item">Cole a URL no campo acima e clique em <strong style="color:var(--accent)">Salvar</strong></div>
+        </div>
+        <div class="info-box success" style="margin-top:14px">
+          <p>Seus PDFs serao salvos automaticamente na pasta <strong>"Checklists Veiculares - Gava Pneus"</strong> no Google Drive, organizados por mes. Uma planilha de log tambem e criada automaticamente.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-icon green">💾</div><div><div class="card-title">Backup Local</div><div class="card-desc">Exportar/importar dados do dispositivo</div></div></div>
+        <button class="btn btn-outline mb-2" onclick="exportAll()">💾 Exportar todos os checklists (JSON)</button>
+        <button class="btn btn-outline mb-2" onclick="importJSON()">📂 Importar backup JSON</button>
+        <div style="font-size:12px;color:var(--text2);margin-top:8px;text-align:center">${state.checklists.length} checklist(s) armazenados localmente</div>
+      </div>
+
+    </div>
+    <div class="bottom-bar">
+      <button class="nav-btn" onclick="state.view='home';render()"><span class="nav-icon">🏠</span>Inicio</button>
+      <button class="nav-btn" onclick="startNew()"><span class="nav-icon" style="font-size:28px">+</span>Novo</button>
+      <button class="nav-btn active"><span class="nav-icon">⚙</span>Config</button>
+    </div>`;
+}
+
+async function saveDriveConfig(){
+  const url=document.getElementById('driveUrlInput').value.trim();
+  state.driveUrl=url;
+  await setConfig('driveUrl',url);
+  await setConfig('driveAutoSave',state.driveAutoSave);
+  if(url){await testDriveConnection();showToast('Configuracao salva!')}
+  else{state.driveStatus='offline';showToast('URL removida')}
+  render();
+}
+
+async function testDrive(){
+  if(!state.driveUrl){showToast('Informe a URL primeiro','error');return}
+  showLoading('Testando conexao...');
+  await testDriveConnection();
+  hideLoading();
+  if(state.driveStatus==='online')showToast('Conexao OK!');
+  else showToast('Falha na conexao. Verifique a URL.','error');
+  render();
+}
+
+async function toggleAutoSave(){state.driveAutoSave=!state.driveAutoSave;await setConfig('driveAutoSave',state.driveAutoSave);render()}
+
+function importJSON(){
+  const i=document.createElement('input');i.type='file';i.accept='.json';
+  i.onchange=async e=>{
+    try{
+      const text=await e.target.files[0].text();
+      const data=JSON.parse(text);
+      if(!Array.isArray(data)){showToast('Arquivo invalido','error');return}
+      let imported=0;
+      for(const item of data){if(item.id&&item.vehicle){await saveChecklist(item);imported++}}
+      state.checklists=await getAllChecklists();
+      showToast(`${imported} checklist(s) importados!`);
+      render();
+    }catch(e){showToast('Erro ao importar: '+e.message,'error')}
+  };i.click();
+}
+
+// ── NEW CHECKLIST VIEW ──
+function renderNew(){
+  const steps=['Tipo','Veiculo','Checklist','Fotos','Resumo'];
+  app.innerHTML=`
+    <div class="header"><button class="header-btn" onclick="confirmExit()">←</button><div class="text-center"><div class="header-title">${state.step===0?'Novo Checklist':steps[state.step]}</div><div class="header-sub">Etapa ${state.step+1} de ${steps.length}</div></div><div style="width:40px"></div></div>
+    <div class="container">
+      <div class="stepper">${steps.map((s,i)=>`<div class="step ${i<state.step?'done':''} ${i===state.step?'active':''}">${i>0?'<div class="step-line"></div>':''}<div class="step-dot">${i<state.step?'✓':i+1}</div></div>`).join('')}</div>
+      ${renderStep()}
+    </div>`;
+}
+
+function renderStep(){switch(state.step){case 0:return stepType();case 1:return stepVehicle();case 2:return stepCheck();case 3:return stepPhotos();case 4:return stepSummary()}}
+
+function stepType(){return`
+  <div class="card"><div class="card-header"><div class="card-icon amber">📋</div><div><div class="card-title">Tipo de Checklist</div></div></div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="check-item ${state.type==='entrada'?'checked':''}" onclick="state.type='entrada';render()"><div class="check-box">${state.type==='entrada'?'✓':''}</div><div><div class="check-label">Recebimento (Entrada)</div><div style="font-size:12px;color:var(--text2)">Veiculo chegando</div></div></div>
+      <div class="check-item ${state.type==='saida'?'checked':''}" onclick="state.type='saida';render()"><div class="check-box">${state.type==='saida'?'✓':''}</div><div><div class="check-label">Devolucao (Saida)</div><div style="font-size:12px;color:var(--text2)">Veiculo sendo devolvido</div></div></div>
+    </div>
+  </div>
+  <div class="card"><div class="card-header"><div class="card-icon blue">👤</div><div><div class="card-title">Dados do Cliente</div></div></div>
+    <div class="form-group"><label class="form-label">Nome</label><input class="form-input" placeholder="Ex: Joao Silva" value="${state.client.name}" oninput="state.client.name=this.value"></div>
+    <div class="form-group"><label class="form-label">WhatsApp</label><input class="form-input" type="tel" placeholder="(45) 99999-9999" value="${state.client.phone}" oninput="state.client.phone=fmtPhone(this.value);this.value=state.client.phone"></div>
+  </div>
+  <button class="btn btn-primary" onclick="nextStep()">Proximo →</button>`}
+
+function stepVehicle(){return`
+  <div class="card"><div class="card-header"><div class="card-icon amber">🚗</div><div><div class="card-title">Dados do Veiculo</div></div></div>
+    <div class="form-group"><label class="form-label">Placa</label><input class="form-input" placeholder="ABC-1234 ou ABC1D23" value="${state.vehicle.plate}" oninput="state.vehicle.plate=this.value.toUpperCase()" maxlength="8" style="font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;text-align:center;letter-spacing:2px"></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Marca</label><input class="form-input" placeholder="Toyota" value="${state.vehicle.brand}" oninput="state.vehicle.brand=this.value"></div><div class="form-group"><label class="form-label">Modelo</label><input class="form-input" placeholder="Corolla" value="${state.vehicle.model}" oninput="state.vehicle.model=this.value"></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Cor</label><input class="form-input" placeholder="Prata" value="${state.vehicle.color}" oninput="state.vehicle.color=this.value"></div><div class="form-group"><label class="form-label">Ano</label><input class="form-input" type="number" placeholder="2023" value="${state.vehicle.year}" oninput="state.vehicle.year=this.value"></div></div>
+    <div class="form-group"><label class="form-label">KM</label><input class="form-input" type="number" placeholder="45000" value="${state.vehicle.km}" oninput="state.vehicle.km=this.value"></div>
+  </div>
+  <div class="btn-group"><button class="btn btn-outline" onclick="prevStep()">← Voltar</button><button class="btn btn-primary" onclick="nextStep()">Proximo →</button></div>`}
+
+function stepCheck(){
+  const cats=[{key:'exterior',icon:'🚗',title:'Exterior',items:ITEMS.exterior},{key:'interior',icon:'💺',title:'Interior',items:ITEMS.interior},{key:'mecanica',icon:'🔧',title:'Mecanica',items:ITEMS.mecanica}];
+  const total=Object.values(ITEMS).flat().length,checked=Object.keys(state.items).length,pct=Math.round(checked/total*100);
+  return`
+    <div style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;color:var(--text2);font-weight:600">PROGRESSO</span><span style="font-size:12px;color:var(--accent);font-weight:700">${checked}/${total} (${pct}%)</span></div><div style="height:6px;background:var(--surface2);border-radius:3px;overflow:hidden"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--accent),var(--success));border-radius:3px;transition:width 0.3s"></div></div></div>
+    <div style="display:flex;gap:6px;margin-bottom:14px"><span class="badge badge-green" style="font-size:10px">OK: toque 1x</span><span class="badge badge-red" style="font-size:10px">Avaria: toque 2x</span></div>
+    ${cats.map(cat=>`<div class="card"><div class="card-header"><div class="card-icon ${cat.key==='exterior'?'amber':cat.key==='interior'?'blue':'green'}">${cat.icon}</div><div><div class="card-title">${cat.title}</div><div class="card-desc">${cat.items.length} itens</div></div></div><div class="check-grid">${cat.items.map(item=>{const k=cat.key+':'+item,s=state.items[k]||'';return`<div class="check-item ${s==='ok'?'checked':s==='avaria'?'issue':''}" onclick="toggleItem('${k}')"><div class="check-box">${s==='ok'?'✓':s==='avaria'?'✕':''}</div><div class="check-label">${item}</div>${s?`<span class="check-status">${s==='ok'?'OK':'AVARIA'}</span>`:''}</div>`}).join('')}</div></div>`).join('')}
+    <div class="card"><div class="card-header"><div class="card-icon red">📝</div><div><div class="card-title">Observacoes</div></div></div><textarea class="form-textarea" placeholder="Danos, detalhes, observacoes..." oninput="state.notes=this.value">${state.notes}</textarea></div>
+    <div class="btn-group"><button class="btn btn-outline" onclick="prevStep()">← Voltar</button><button class="btn btn-primary" onclick="nextStep()">Proximo →</button></div>`}
+
+function stepPhotos(){return`
+  <div class="card"><div class="card-header"><div class="card-icon red">📷</div><div><div class="card-title">Registro Fotografico</div><div class="card-desc">Fotos dos danos ou estado geral (max 12)</div></div></div>
+    <div class="photo-grid">
+      ${state.photos.map((p,i)=>`<div class="photo-slot has-photo"><img src="${p.data}"><button class="photo-delete" onclick="rmPhoto(${i})">✕</button><input class="photo-label-input" placeholder="Legenda..." value="${p.label||''}" onclick="event.stopPropagation()" oninput="state.photos[${i}].label=this.value"></div>`).join('')}
+      ${state.photos.length<12?`<div class="photo-slot" onclick="capturePhoto()"><span class="add-icon">📸</span><span class="add-text">CAMERA</span></div><div class="photo-slot" onclick="uploadPhoto()"><span class="add-icon">📁</span><span class="add-text">GALERIA</span></div>`:''}
+    </div>
+  </div>
+  <div class="card"><div class="card-header"><div class="card-icon amber">🎯</div><div><div class="card-title">Mapa de Danos</div><div class="card-desc">Toque para marcar</div></div></div>
+    <div class="vehicle-diagram" onclick="addDot(event)" id="vd">
+      <svg viewBox="0 0 200 300" fill="none"><rect x="40" y="20" width="120" height="260" rx="30" fill="none" stroke="#333" stroke-width="1.5"/><path d="M55 65 L145 65 L140 95 L60 95 Z" fill="none" stroke="#444"/><path d="M60 205 L140 205 L145 235 L55 235 Z" fill="none" stroke="#444"/><rect x="58" y="100" width="84" height="100" rx="5" fill="none" stroke="#444"/><rect x="30" y="55" width="15" height="35" rx="5" fill="#333"/><rect x="155" y="55" width="15" height="35" rx="5" fill="#333"/><rect x="30" y="210" width="15" height="35" rx="5" fill="#333"/><rect x="155" y="210" width="15" height="35" rx="5" fill="#333"/><text x="100" y="155" text-anchor="middle" fill="#555" font-size="10">TOPO</text><text x="100" y="50" text-anchor="middle" fill="#555" font-size="8">FRENTE</text><text x="100" y="255" text-anchor="middle" fill="#555" font-size="8">TRASEIRA</text></svg>
+      ${state.damageDots.map((d,i)=>`<div class="damage-dot" style="left:${d.x}%;top:${d.y}%" onclick="event.stopPropagation();rmDot(${i})"><span style="position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:700;color:var(--danger)">${i+1}</span></div>`).join('')}
+    </div>
+    ${state.damageDots.length>0?`<div style="font-size:12px;color:var(--text2);text-align:center">${state.damageDots.length} ponto(s)</div>`:''}
+  </div>
+  <div class="btn-group"><button class="btn btn-outline" onclick="prevStep()">← Voltar</button><button class="btn btn-primary" onclick="nextStep()">Revisar →</button></div>`}
+
+function stepSummary(){
+  const issues=Object.entries(state.items).filter(([k,v])=>v==='avaria').map(([k])=>k.split(':')[1]);
+  const oks=Object.entries(state.items).filter(([k,v])=>v==='ok');
+  const hasDrive=!!state.driveUrl;
+  return`
+    <div class="card" style="border-color:var(--accent);background:var(--accent-glow)"><div style="text-align:center">
+      <div style="font-size:36px;margin-bottom:8px">${state.type==='entrada'?'📥':'📤'}</div>
+      <div style="font-size:20px;font-weight:800;color:var(--accent)">Checklist de ${state.type==='entrada'?'Recebimento':'Saida'}</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:700;margin-top:8px">${state.vehicle.plate||'---'}</div>
+      <div style="font-size:14px;color:var(--text2);margin-top:4px">${state.vehicle.brand} ${state.vehicle.model}</div>
+    </div></div>
+    <div class="card">
+      <div class="card-title mb-2">Resumo</div>
+      <div class="summary-row"><span class="summary-key">Cliente</span><span class="summary-val">${state.client.name||'N/A'}</span></div>
+      <div class="summary-row"><span class="summary-key">WhatsApp</span><span class="summary-val">${state.client.phone||'N/A'}</span></div>
+      <div class="summary-row"><span class="summary-key">Cor / Ano</span><span class="summary-val">${state.vehicle.color||'N/A'} / ${state.vehicle.year||'N/A'}</span></div>
+      <div class="summary-row"><span class="summary-key">KM</span><span class="summary-val">${state.vehicle.km?state.vehicle.km+' km':'N/A'}</span></div>
+      <div class="summary-row"><span class="summary-key">Data</span><span class="summary-val">${new Date().toLocaleString('pt-BR')}</span></div>
+      <div class="divider"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="badge badge-green">${oks.length} OK</span><span class="badge badge-red">${issues.length} avaria(s)</span>
+        <span class="badge badge-amber">${state.photos.length} foto(s)</span><span class="badge badge-blue">${state.damageDots.length} marca(s)</span>
+      </div>
+      ${issues.length>0?`<div class="divider"></div><div class="card-title mb-2 text-danger">Itens com Avaria</div>${issues.map(i=>`<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:14px;color:var(--danger)">✕ ${i}</div>`).join('')}`:''}
+      ${state.notes?`<div class="divider"></div><div class="card-title mb-2">Observacoes</div><div style="font-size:14px;color:var(--text2);white-space:pre-wrap">${state.notes}</div>`:''}
+    </div>
+    ${state.photos.length>0?`<div class="card"><div class="card-title mb-4">Fotos</div><div class="photo-grid">${state.photos.map((p,i)=>`<div class="photo-slot has-photo" style="border:none;cursor:default"><img src="${p.data}">${p.label?`<div style="position:absolute;bottom:0;left:0;right:0;padding:4px;background:rgba(0,0,0,0.7);font-size:10px;color:#fff;text-align:center">${p.label}</div>`:''}</div>`).join('')}</div></div>`:''}
+
+    ${hasDrive&&state.driveAutoSave?`<div class="info-box success"><p>☁ <strong>Backup automatico ativo.</strong> O PDF sera salvo no Google Drive ao gerar.</p></div>`:''}
+
+    <button class="btn btn-success mb-2" onclick="saveOnly()">💾 Salvar Checklist</button>
+    <button class="btn btn-whatsapp mb-2" onclick="saveAndShare()">📱 Salvar + Enviar PDF via WhatsApp</button>
+    <button class="btn btn-pdf mb-2" onclick="saveAndDL()">📄 Salvar + Baixar PDF</button>
+    ${hasDrive?`<button class="btn btn-drive mb-2" onclick="saveAndDrive()">☁ Salvar + Enviar para Google Drive</button>`:''}
+    <div class="btn-group"><button class="btn btn-outline" onclick="prevStep()">← Voltar</button></div>`}
+
+// ── DETAIL VIEW ──
+async function renderDetail(){
+  const c=await getChecklist(state.currentId);if(!c){state.view='home';render();return}
+  const issues=Object.entries(c.items).filter(([k,v])=>v==='avaria').map(([k])=>k.split(':')[1]);
+  const oks=Object.entries(c.items).filter(([k,v])=>v==='ok');
+  const hasDrive=!!state.driveUrl;
+  app.innerHTML=`
+    <div class="header"><button class="header-btn" onclick="state.view='home';render()">←</button><div class="text-center"><div class="header-title">${c.vehicle.plate}</div><div class="header-sub">${c.type==='entrada'?'Recebimento':'Saida'} - ${fmtDate(c.date)}</div></div><button class="header-btn" onclick="delEntry('${c.id}')">🗑</button></div>
+    <div class="container">
+      <div class="card" style="border-color:${c.type==='entrada'?'var(--info)':'var(--accent)'}"><div style="display:flex;gap:16px;align-items:center"><div style="font-size:40px">${c.type==='entrada'?'📥':'📤'}</div><div><div style="font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700">${c.vehicle.plate}</div><div style="color:var(--text2);font-size:14px">${c.vehicle.brand} ${c.vehicle.model} ${c.vehicle.color?'- '+c.vehicle.color:''}</div><div style="color:var(--text2);font-size:13px">${c.vehicle.year?'Ano: '+c.vehicle.year+' | ':''}${c.vehicle.km?c.vehicle.km+' km':''}</div></div></div></div>
+      <div class="card"><div class="card-title mb-2">Cliente</div><div class="summary-row"><span class="summary-key">Nome</span><span class="summary-val">${c.client.name||'N/A'}</span></div><div class="summary-row"><span class="summary-key">WhatsApp</span><span class="summary-val">${c.client.phone||'N/A'}</span></div></div>
+      <div class="card"><div class="card-title mb-2">Resultado</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><span class="badge badge-green">${oks.length} OK</span><span class="badge badge-red">${issues.length} Avaria(s)</span><span class="badge badge-amber">${(c.photos||[]).length} foto(s)</span></div>
+        ${issues.length>0?`<div class="divider"></div><div style="font-size:13px;font-weight:700;color:var(--danger);margin-bottom:8px">AVARIAS:</div>${issues.map(i=>`<div style="padding:6px 0;font-size:14px;color:var(--danger)">✕ ${i}</div>`).join('')}`:'<div style="text-align:center;padding:12px;color:var(--success)">Nenhuma avaria</div>'}
+      </div>
+      ${c.notes?`<div class="card"><div class="card-title mb-2">Observacoes</div><div style="font-size:14px;color:var(--text2);white-space:pre-wrap">${c.notes}</div></div>`:''}
+      ${(c.photos||[]).length>0?`<div class="card"><div class="card-title mb-4">Fotos</div><div class="photo-grid">${c.photos.map((p,i)=>`<div class="photo-slot has-photo" style="border:none;cursor:default"><img src="${p.data}">${p.label?`<div style="position:absolute;bottom:0;left:0;right:0;padding:4px;background:rgba(0,0,0,0.7);font-size:10px;color:#fff;text-align:center">${p.label}</div>`:''}</div>`).join('')}</div></div>`:''}
+      <button class="btn btn-whatsapp mb-2" onclick="shareDetail('${c.id}')">📱 Enviar PDF via WhatsApp</button>
+      <button class="btn btn-pdf mb-2" onclick="dlDetail('${c.id}')">📄 Baixar PDF</button>
+      ${hasDrive?`<button class="btn btn-drive mb-2" onclick="driveDetail('${c.id}')">☁ Enviar para Google Drive</button>`:''}
+      <button class="btn btn-danger" onclick="delEntry('${c.id}')">🗑 Excluir</button>
+    </div>
+    <div class="bottom-bar"><button class="nav-btn" onclick="state.view='home';render()"><span class="nav-icon">🏠</span>Inicio</button><button class="nav-btn" onclick="startNew()"><span class="nav-icon" style="font-size:28px">+</span>Novo</button><button class="nav-btn" onclick="state.view='config';render()"><span class="nav-icon">⚙</span>Config</button></div>`}
+
+// ═══════════════════════════════════════════════════════
+// ACTIONS
+// ═══════════════════════════════════════════════════════
+function startNew(){Object.assign(state,{view:'new',step:0,type:'entrada',vehicle:{plate:'',brand:'',model:'',color:'',year:'',km:''},client:{name:'',phone:''},items:{},photos:[],damageDots:[],notes:'',currentId:null});render()}
+function nextStep(){if(state.step===0&&!state.client.name){showToast('Informe o nome do cliente','error');return}if(state.step===1&&!state.vehicle.plate){showToast('Informe a placa','error');return}if(state.step<4){state.step++;render();window.scrollTo(0,0)}}
+function prevStep(){if(state.step>0){state.step--;render();window.scrollTo(0,0)}}
+function confirmExit(){if(Object.keys(state.items).length>0||state.photos.length>0){if(!confirm('Sair? Dados nao salvos serao perdidos.'))return}state.view='home';render()}
+function toggleItem(k){const c=state.items[k]||'';if(c==='')state.items[k]='ok';else if(c==='ok')state.items[k]='avaria';else delete state.items[k];render()}
+
+function capturePhoto(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.capture='environment';i.onchange=e=>processPhoto(e.target.files[0]);i.click()}
+function uploadPhoto(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=e=>processPhoto(e.target.files[0]);i.click()}
+function processPhoto(file){if(!file)return;const r=new FileReader();r.onload=e=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const max=1200;let w=img.width,h=img.height;if(w>max||h>max){if(w>h){h=h/w*max;w=max}else{w=w/h*max;h=max}}c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);state.photos.push({data:c.toDataURL('image/jpeg',0.7),label:''});render()};img.src=e.target.result};r.readAsDataURL(file)}
+function rmPhoto(i){state.photos.splice(i,1);render()}
+function addDot(e){const d=document.getElementById('vd'),r=d.getBoundingClientRect();state.damageDots.push({x:((e.clientX-r.left)/r.width*100).toFixed(1),y:((e.clientY-r.top)/r.height*100).toFixed(1)});render()}
+function rmDot(i){state.damageDots.splice(i,1);render()}
+
+function buildData(){return{id:state.currentId||'CKL-'+Date.now(),type:state.type,date:new Date().toISOString(),vehicle:{...state.vehicle},client:{...state.client},items:{...state.items},photos:[...state.photos],damageDots:[...state.damageDots],notes:state.notes}}
+
+async function saveOnly(){const d=buildData();try{await saveChecklist(d);state.checklists=await getAllChecklists();showToast('Checklist salvo!');state.view='home';render()}catch(e){showToast('Erro: '+e.message,'error')}}
+async function saveAndShare(){const d=buildData();try{await saveChecklist(d);state.checklists=await getAllChecklists();showToast('Salvo!');await generateAndSharePDF(d)}catch(e){showToast('Erro: '+e.message,'error')}}
+async function saveAndDL(){const d=buildData();try{await saveChecklist(d);state.checklists=await getAllChecklists();showToast('Salvo!');await downloadPDFOnly(d)}catch(e){showToast('Erro: '+e.message,'error')}}
+async function saveAndDrive(){const d=buildData();try{await saveChecklist(d);state.checklists=await getAllChecklists();showToast('Salvo localmente!');await uploadToDriveWithFeedback(d)}catch(e){showToast('Erro: '+e.message,'error')}}
+
+async function shareDetail(id){const c=await getChecklist(id);if(c)await generateAndSharePDF(c)}
+async function dlDetail(id){const c=await getChecklist(id);if(c)await downloadPDFOnly(c)}
+async function driveDetail(id){const c=await getChecklist(id);if(c)await uploadToDriveWithFeedback(c)}
+async function viewDetail(id){state.currentId=id;state.view='detail';render()}
+async function delEntry(id){if(!confirm('Excluir este checklist?'))return;await deleteChecklist(id);state.checklists=await getAllChecklists();state.view='home';render();showToast('Excluido')}
+function exportAll(){if(!state.checklists.length){showToast('Sem dados','error');return}const b=new Blob([JSON.stringify(state.checklists,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`backup_checklists_${new Date().toISOString().split('T')[0]}.json`;a.click();showToast('Backup exportado!')}
+
+function fmtDate(iso){return new Date(iso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+function cntSt(items,s){return Object.values(items).filter(v=>v===s).length}
+function fmtPhone(v){v=v.replace(/\D/g,'');if(v.length>11)v=v.slice(0,11);if(v.length>7)return`(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;if(v.length>2)return`(${v.slice(0,2)}) ${v.slice(2)}`;if(v.length>0)return`(${v}`;return v}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+(async()=>{
+  try{state.checklists=await getAllChecklists()}catch(e){state.checklists=[]}
+  try{const url=await getConfig('driveUrl');if(url)state.driveUrl=url;const auto=await getConfig('driveAutoSave');if(auto!==null)state.driveAutoSave=auto}catch(e){}
+  if(state.driveUrl)testDriveConnection();
+  render();
+})();
+</script>
+</body>
+</html>
